@@ -1,0 +1,190 @@
+@page
+@model AWE.AgentWeb.Pages.Shop.CheckoutModel
+@{
+    ViewData["Title"] = "Checkout";
+    Layout = "_ShopLayout";
+}
+
+<div class="container py-4">
+    <div class="d-flex align-items-center mb-4">
+        <i class="bi bi-credit-card fs-3 me-3" style="color: #667eea;"></i>
+        <div>
+            <h2 class="mb-0 fw-bold">Checkout</h2>
+            <p class="text-muted mb-0">Please review your information before placing the order</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-danger d-flex align-items-start">
+            <i class="bi bi-exclamation-triangle-fill me-2 fs-5 mt-1"></i>
+            <div>
+                <strong>@Model.Message</strong>
+                @if (Model.Errors.Count > 0)
+                {
+                    <ul class="mb-0 mt-2 ps-3">
+                        @foreach (var error in Model.Errors)
+                        {
+                            <li>@error</li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    }
+
+    <form method="post">
+        <div class="row g-4">
+            <!-- Shipping Information -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+                    <div class="card-header py-3 bg-white border-0" style="border-radius: 12px 12px 0 0;">
+                        <h5 class="mb-0 fw-semibold">
+                            <i class="bi bi-truck me-2" style="color: #667eea;"></i>Shipping Information
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="FullName" class="form-label fw-medium">
+                                    Full Name <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="FullName" class="form-control" placeholder="John Doe" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Phone" class="form-label fw-medium">
+                                    Phone Number <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="Phone" class="form-control" placeholder="+1 234 567 890" required />
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Email" class="form-label fw-medium">Email</label>
+                                <input asp-for="Email" type="email" class="form-control bg-light" readonly />
+                                <small class="text-muted">Email cannot be changed</small>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="ShippingAddress" class="form-label fw-medium">
+                                    Shipping Address <span class="text-danger">*</span>
+                                </label>
+                                <textarea asp-for="ShippingAddress" class="form-control" rows="3" required 
+                                          placeholder="Street address, city, state, zip code, country"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Notes" class="form-label fw-medium">Order Notes</label>
+                                <textarea asp-for="Notes" class="form-control" rows="2" 
+                                          placeholder="Additional notes for your order (optional)"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Methods Preview -->
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                    <div class="card-header py-3 bg-white border-0" style="border-radius: 12px 12px 0 0;">
+                        <h5 class="mb-0 fw-semibold">
+                            <i class="bi bi-wallet2 me-2" style="color: #667eea;"></i>Payment Methods
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="alert alert-info mb-3">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Multiple payment methods available. Click "Continue" to select.
+                        </div>
+                        
+                        <div class="row g-2">
+                            <div class="col-6 col-md-3">
+                                <div class="text-center p-3 border rounded">
+                                    <i class="bi bi-cash-coin text-success fs-3"></i>
+                                    <p class="small mb-0 mt-1">COD</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="text-center p-3 border rounded">
+                                    <i class="bi bi-bank text-primary fs-3"></i>
+                                    <p class="small mb-0 mt-1">Bank Transfer</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="text-center p-3 border rounded">
+                                    <span class="fs-4 fw-bold" style="color: #ae2070;">M</span>
+                                    <p class="small mb-0 mt-1">Momo</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="text-center p-3 border rounded">
+                                    <i class="bi bi-paypal text-info fs-3"></i>
+                                    <p class="small mb-0 mt-1">PayPal</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px; position: sticky; top: 100px;">
+                    <div class="card-header py-3 text-white" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-radius: 12px 12px 0 0;">
+                        <h5 class="mb-0 fw-semibold">
+                            <i class="bi bi-bag-check me-2"></i>Your Order
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="p-3" style="max-height: 300px; overflow-y: auto;">
+                            @if (Model.CartItems != null)
+                            {
+                                @foreach (System.Data.DataRow row in Model.CartItems.Rows)
+                                {
+                                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-light rounded p-2 me-3" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="bi bi-box-seam text-secondary"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0 fw-medium" style="font-size: 0.9rem;">@row["ProductName"]</h6>
+                                                <small class="text-muted">Qty: @row["Quantity"]</small>
+                                            </div>
+                                        </div>
+                                        <span class="fw-semibold" style="color: #dc3545;">$@string.Format("{0:N2}", row["Subtotal"])</span>
+                                    </div>
+                                }
+                            }
+                        </div>
+                        <div class="p-4 border-top">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Subtotal:</span>
+                                <span>$@string.Format("{0:N2}", Model.CartTotal)</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Shipping:</span>
+                                <span class="text-success fw-medium">Free</span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong class="fs-5">Total:</strong>
+                                <strong class="fs-4" style="color: #dc3545;">$@string.Format("{0:N2}", Model.CartTotal)</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-0 p-4">
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-lg text-white py-3 fw-semibold" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); border: none;">
+                                <i class="bi bi-arrow-right me-2"></i>Continue to Payment
+                            </button>
+                        </div>
+                        <p class="text-center text-muted small mt-3 mb-0">
+                            <i class="bi bi-shield-check me-1"></i>
+                            By placing an order, you agree to our <a href="#" class="text-decoration-none">Terms of Service</a>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <a asp-page="/Shop/Cart" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Cart
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,166 @@
+@page
+@model AWE.AgentWeb.Pages.Shop.IndexModel
+@{
+    ViewData["Title"] = "Home";
+    Layout = "_ShopLayout";
+}
+
+<!-- Hero Section -->
+<section class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-3">Welcome to AWE Electronics</h1>
+        <p class="lead mb-4">Trusted Electronics Store - Genuine Products - Best Prices</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a asp-page="/Shop/Catalog" class="btn btn-light btn-lg px-4">
+                <i class="bi bi-grid me-2"></i>Browse Products
+            </a>
+            <a asp-page="/Shop/Register" class="btn btn-outline-light btn-lg px-4">
+                <i class="bi bi-person-plus me-2"></i>Register Now
+            </a>
+        </div>
+        
+        <!-- Stats -->
+        <div class="row mt-5 pt-4">
+            <div class="col-md-4">
+                <h2 class="fw-bold mb-0">1000+</h2>
+                <p class="opacity-75 mb-0">Products</p>
+            </div>
+            <div class="col-md-4">
+                <h2 class="fw-bold mb-0">50,000+</h2>
+                <p class="opacity-75 mb-0">Customers</p>
+            </div>
+            <div class="col-md-4">
+                <h2 class="fw-bold mb-0">99%</h2>
+                <p class="opacity-75 mb-0">Satisfaction</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">
+                    <i class="bi bi-star-fill text-warning me-2"></i>Featured Products
+                </h2>
+                <p class="text-muted mb-0">Our most popular products</p>
+            </div>
+            <a asp-page="/Shop/Catalog" class="btn btn-outline-primary">
+                View All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+        
+        <div class="row g-4">
+            @if (Model.FeaturedProducts != null && Model.FeaturedProducts.Rows.Count > 0)
+            {
+                int count = 0;
+                foreach (System.Data.DataRow row in Model.FeaturedProducts.Rows)
+                {
+                    if (count >= 8) break;
+                    int qty = Convert.ToInt32(row["Quantity"]);
+                    string stockClass = qty > 10 ? "stock-in" : (qty > 0 ? "stock-low" : "stock-out");
+                    string stockText = qty > 10 ? "In Stock" : (qty > 0 ? $"{qty} Left" : "Out of Stock");
+                    
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="card product-card h-100">
+                            <div class="position-relative">
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <i class="bi bi-box-seam text-secondary" style="font-size: 4rem; opacity: 0.5;"></i>
+                                </div>
+                                <span class="badge @stockClass position-absolute top-0 end-0 m-2">@stockText</span>
+                            </div>
+                            <div class="card-body">
+                                <h6 class="card-title fw-semibold text-truncate mb-2" title="@row["Name"]">
+                                    @row["Name"]
+                                </h6>
+                                <p class="card-text price mb-0">
+                                    $@string.Format("{0:N2}", row["Price"])
+                                </p>
+                            </div>
+                            <div class="card-footer bg-white border-0 pt-0 pb-3">
+                                @if (qty > 0)
+                                {
+                                    <a asp-page="/Shop/ProductDetail" asp-route-id="@row["Id"]" class="btn btn-primary w-100">
+                                        <i class="bi bi-cart-plus me-1"></i> Buy Now
+                                    </a>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-secondary w-100" disabled>
+                                        <i class="bi bi-x-circle me-1"></i> Out of Stock
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    count++;
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center py-5">
+                    <i class="bi bi-inbox" style="font-size: 4rem; color: #dee2e6;"></i>
+                    <p class="text-muted mt-3 mb-0">No products available yet.</p>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <h3 class="text-center fw-bold mb-5">Why Choose AWE Electronics?</h3>
+        <div class="row g-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="text-center p-4">
+                    <div class="mb-3" style="width: 80px; height: 80px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                        <i class="bi bi-truck text-white fs-3"></i>
+                    </div>
+                    <h5 class="fw-semibold">Fast Delivery</h5>
+                    <p class="text-muted mb-0 small">Nationwide delivery in 2-5 business days</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="text-center p-4">
+                    <div class="mb-3" style="width: 80px; height: 80px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                        <i class="bi bi-shield-check text-white fs-3"></i>
+                    </div>
+                    <h5 class="fw-semibold">Official Warranty</h5>
+                    <p class="text-muted mb-0 small">100% genuine products with official warranty</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="text-center p-4">
+                    <div class="mb-3" style="width: 80px; height: 80px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                        <i class="bi bi-arrow-repeat text-white fs-3"></i>
+                    </div>
+                    <h5 class="fw-semibold">Easy Returns</h5>
+                    <p class="text-muted mb-0 small">Free returns within 7 days</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="text-center p-4">
+                    <div class="mb-3" style="width: 80px; height: 80px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                        <i class="bi bi-headset text-white fs-3"></i>
+                    </div>
+                    <h5 class="fw-semibold">24/7 Support</h5>
+                    <p class="text-muted mb-0 small">Professional and friendly support team</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="container text-center text-white">
+        <h3 class="fw-bold mb-3">Register Now for Special Offers!</h3>
+        <p class="mb-4 opacity-75">Get 10% off your first order when you become a member</p>
+        <a asp-page="/Shop/Register" class="btn btn-light btn-lg px-5">
+            <i class="bi bi-gift me-2"></i>Register Now
+        </a>
+    </div>
+</section>

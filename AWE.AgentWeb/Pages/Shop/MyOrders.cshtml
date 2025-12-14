@@ -1,0 +1,102 @@
+@page
+@model AWE.AgentWeb.Pages.Shop.MyOrdersModel
+@{
+    ViewData["Title"] = "My Orders";
+    Layout = "_ShopLayout";
+}
+
+<div class="container py-4">
+    <div class="d-flex align-items-center mb-4">
+        <i class="bi bi-bag fs-3 me-3" style="color: #667eea;"></i>
+        <div>
+            <h2 class="mb-0 fw-bold">My Orders</h2>
+            <p class="text-muted mb-0">Track your order status</p>
+        </div>
+    </div>
+
+    @if (Model.Orders != null && Model.Orders.Rows.Count > 0)
+    {
+        <div class="row g-4">
+            @foreach (System.Data.DataRow row in Model.Orders.Rows)
+            {
+                string status = row["Status"]?.ToString() ?? "Unknown";
+                string statusClass = status switch
+                {
+                    "Pending" => "bg-warning text-dark",
+                    "Paid" => "bg-info text-white",
+                    "Processing" => "bg-primary text-white",
+                    "Shipped" => "bg-secondary text-white",
+                    "Delivered" => "bg-success text-white",
+                    "Cancelled" => "bg-danger text-white",
+                    _ => "bg-secondary text-white"
+                };
+                string statusText = status switch
+                {
+                    "Pending" => "Pending",
+                    "Paid" => "Paid",
+                    "Processing" => "Processing",
+                    "Shipped" => "Shipped",
+                    "Delivered" => "Delivered",
+                    "Cancelled" => "Cancelled",
+                    _ => status
+                };
+                string statusIcon = status switch
+                {
+                    "Pending" => "bi-clock",
+                    "Paid" => "bi-credit-card",
+                    "Processing" => "bi-gear",
+                    "Shipped" => "bi-truck",
+                    "Delivered" => "bi-check-circle",
+                    "Cancelled" => "bi-x-circle",
+                    _ => "bi-question-circle"
+                };
+
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm h-100" style="border-radius: 12px;">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3" style="border-radius: 12px 12px 0 0;">
+                            <div>
+                                <i class="bi bi-receipt me-2" style="color: #667eea;"></i>
+                                <strong>@row["OrderNumber"]</strong>
+                            </div>
+                            <span class="badge @statusClass px-3 py-2">
+                                <i class="bi @statusIcon me-1"></i>@statusText
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="bi bi-calendar3 text-muted me-2"></i>
+                                <span class="text-muted">
+                                    @(row["OrderDate"] != DBNull.Value ? Convert.ToDateTime(row["OrderDate"]).ToString("MM/dd/yyyy HH:mm") : "-")
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted">Total:</span>
+                                <span class="fw-bold fs-5" style="color: #dc3545;">
+                                    $@string.Format("{0:N2}", row["TotalAmount"])
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white border-0 pb-3" style="border-radius: 0 0 12px 12px;">
+                            <a asp-page="/Shop/MyOrderDetail" asp-route-id="@row["Id"]" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-eye me-1"></i>View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <div class="mb-4" style="width: 120px; height: 120px; background: #f8f9fa; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                <i class="bi bi-bag-x" style="font-size: 3rem; color: #adb5bd;"></i>
+            </div>
+            <h4 class="fw-bold text-dark mb-2">No Orders Yet</h4>
+            <p class="text-muted mb-4">You haven't placed any orders. Start shopping now!</p>
+            <a asp-page="/Shop/Catalog" class="btn btn-primary btn-lg px-5">
+                <i class="bi bi-cart-plus me-2"></i>Start Shopping
+            </a>
+        </div>
+    }
+</div>

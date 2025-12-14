@@ -1,0 +1,188 @@
+@page
+@model AWE.AgentWeb.Pages.Shop.CartModel
+@{
+    ViewData["Title"] = "Shopping Cart";
+    Layout = "_ShopLayout";
+}
+
+<style>
+    .qty-input {
+        font-size: 1rem !important;
+        font-weight: 600 !important;
+        color: #212529 !important;
+        background-color: #fff !important;
+        min-width: 40px;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="d-flex align-items-center mb-4">
+        <i class="bi bi-cart3 fs-3 me-3" style="color: #667eea;"></i>
+        <div>
+            <h2 class="mb-0 fw-bold">Your Shopping Cart</h2>
+            <p class="text-muted mb-0">Review your items before checkout</p>
+        </div>
+    </div>
+
+    @if (TempData["Message"] != null)
+    {
+        bool success = TempData["IsSuccess"] != null && (bool)TempData["IsSuccess"];
+        <div class="alert @(success ? "alert-success" : "alert-danger") alert-dismissible fade show d-flex align-items-center">
+            <i class="bi @(success ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill") me-2 fs-5"></i>
+            <div>@TempData["Message"]</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert @(Model.IsSuccess ? "alert-success" : "alert-danger") alert-dismissible fade show d-flex align-items-center">
+            <i class="bi @(Model.IsSuccess ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill") me-2 fs-5"></i>
+            <div>@Model.Message</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.CartItems != null && Model.CartItems.Rows.Count > 0)
+    {
+        <div class="row g-4">
+            <!-- Product List -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr style="background-color: #f8f9fa;">
+                                        <th class="ps-4 py-3">Product</th>
+                                        <th class="text-center py-3">Unit Price</th>
+                                        <th class="text-center py-3">Quantity</th>
+                                        <th class="text-end py-3">Subtotal</th>
+                                        <th class="pe-4 py-3"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (System.Data.DataRow row in Model.CartItems.Rows)
+                                    {
+                                        int stockQty = Convert.ToInt32(row["StockQuantity"]);
+                                        int cartQty = Convert.ToInt32(row["Quantity"]);
+                                        bool hasStock = stockQty >= cartQty;
+                                        
+                                        <tr class="@(!hasStock ? "table-warning" : "")">
+                                            <td class="ps-4 py-3">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="bg-light rounded-3 p-3 me-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                                                        <i class="bi bi-box-seam fs-4 text-secondary"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="mb-1 fw-semibold">@row["ProductName"]</h6>
+                                                        <small class="text-muted">SKU: #@row["ProductId"]</small>
+                                                        @if (!hasStock)
+                                                        {
+                                                            <br><small class="text-danger fw-medium">
+                                                                <i class="bi bi-exclamation-circle"></i> Only @stockQty left in stock
+                                                            </small>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="text-center align-middle">
+                                                <span class="fw-medium">$@string.Format("{0:N2}", row["Price"])</span>
+                                            </td>
+                                            <td class="text-center align-middle">
+                                                <form method="post" asp-page-handler="UpdateQuantity" class="d-inline">
+                                                    <input type="hidden" name="productId" value="@row["ProductId"]" />
+                                                    <div class="input-group input-group-sm" style="width: 130px; margin: 0 auto;">
+                                                        <button type="submit" name="quantity" value="@(cartQty - 1)" class="btn btn-outline-secondary">
+                                                            <i class="bi bi-dash-lg"></i>
+                                                        </button>
+                                                        <span class="form-control qty-input text-center border-secondary">@cartQty</span>
+                                                        <button type="submit" name="quantity" value="@(cartQty + 1)" class="btn btn-outline-secondary" @(cartQty >= stockQty ? "disabled" : "")>
+                                                            <i class="bi bi-plus-lg"></i>
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </td>
+                                            <td class="text-end align-middle">
+                                                <span class="fw-bold" style="color: #dc3545;">$@string.Format("{0:N2}", row["Subtotal"])</span>
+                                            </td>
+                                            <td class="text-center align-middle pe-4">
+                                                <form method="post" asp-page-handler="Remove">
+                                                    <input type="hidden" name="productId" value="@row["ProductId"]" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle" style="width: 36px; height: 36px;" onclick="return confirm('Are you sure you want to remove this item?')">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-0 p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <form method="post" asp-page-handler="Clear">
+                                <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Clear all items from cart?')">
+                                    <i class="bi bi-trash me-1"></i> Clear All
+                                </button>
+                            </form>
+                            <a asp-page="/Shop/Catalog" class="btn btn-outline-primary">
+                                <i class="bi bi-arrow-left me-1"></i> Continue Shopping
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px; position: sticky; top: 100px;">
+                    <div class="card-header text-white py-3" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-radius: 12px 12px 0 0;">
+                        <h5 class="mb-0 fw-semibold"><i class="bi bi-receipt me-2"></i>Order Summary</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Subtotal:</span>
+                            <span class="fw-medium">$@string.Format("{0:N2}", Model.CartTotal)</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Shipping:</span>
+                            <span class="text-success fw-medium">Free</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Discount:</span>
+                            <span class="fw-medium">$0.00</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <strong class="fs-5">Total:</strong>
+                            <strong class="fs-4" style="color: #dc3545;">$@string.Format("{0:N2}", Model.CartTotal)</strong>
+                        </div>
+                        <div class="d-grid">
+                            <a asp-page="/Shop/Checkout" class="btn btn-lg text-white py-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
+                                <i class="bi bi-credit-card me-2"></i>Proceed to Checkout
+                            </a>
+                        </div>
+                        <p class="text-center text-muted small mt-3 mb-0">
+                            <i class="bi bi-shield-check me-1"></i>Secure & Safe Payment
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <div class="mb-4" style="width: 120px; height: 120px; background: #f8f9fa; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                <i class="bi bi-cart-x" style="font-size: 3rem; color: #adb5bd;"></i>
+            </div>
+            <h4 class="fw-bold text-dark mb-2">Your Cart is Empty</h4>
+            <p class="text-muted mb-4">You haven't added any items to your cart yet</p>
+            <a asp-page="/Shop/Catalog" class="btn btn-primary btn-lg px-5">
+                <i class="bi bi-cart-plus me-2"></i>Start Shopping
+            </a>
+        </div>
+    }
+</div>

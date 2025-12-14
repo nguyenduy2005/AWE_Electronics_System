@@ -1,0 +1,191 @@
+@* Customer Layout for B2C Shop with Dark Mode Support *@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="AWE Electronics - Your trusted electronics store with the best prices." />
+    <meta name="keywords" content="electronics, phones, laptops, tablets, AWE Electronics" />
+    <meta name="theme-color" content="#667eea" />
+    <title>@ViewData["Title"] - AWE Electronics Shop</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        * { font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        :root { --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        [data-bs-theme="light"] { --bg-body: #f8f9fa; --bg-card: #ffffff; --text-primary: #212529; --text-muted: #6c757d; --border-color: #dee2e6; }
+        [data-bs-theme="dark"] { --bg-body: #0d1117; --bg-card: #161b22; --text-primary: #c9d1d9; --text-muted: #8b949e; --border-color: #30363d; }
+        body { padding-top: 70px; background-color: var(--bg-body); font-size: 15px; line-height: 1.6; color: var(--text-primary); transition: background-color 0.3s, color 0.3s; }
+        .navbar { box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .navbar-brand { font-weight: 700; font-size: 1.4rem; }
+        .nav-link { font-weight: 500; padding: 0.5rem 1rem !important; transition: all 0.3s ease; }
+        .cart-badge { position: absolute; top: 0; right: 0; transform: translate(25%, -25%); font-size: 0.65rem; min-width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; font-weight: 600; }
+        .product-card { transition: all 0.3s ease; border: none; border-radius: 12px; overflow: hidden; background: var(--bg-card); }
+        .product-card:hover { transform: translateY(-8px); box-shadow: 0 12px 30px rgba(0,0,0,0.15); }
+        .btn { font-weight: 500; border-radius: 8px; padding: 0.5rem 1.25rem; transition: all 0.3s ease; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .btn-primary { background: var(--primary-gradient); border: none; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); background: var(--bg-card); }
+        .hero-section { background: var(--primary-gradient); color: white; padding: 80px 0; }
+        .form-control, .form-select { border-radius: 8px; padding: 0.6rem 1rem; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); }
+        .form-control:focus { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15); }
+        .footer { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; padding: 50px 0 30px; margin-top: 60px; }
+        .footer a { color: rgba(255,255,255,0.7); text-decoration: none; }
+        .footer a:hover { color: #fff; }
+        .price { color: #dc3545; font-weight: 700; font-size: 1.25rem; }
+        .stock-in { background-color: #28a745; color: white; }
+        .stock-low { background-color: #ffc107; color: #212529; }
+        .stock-out { background-color: #dc3545; color: white; }
+        .staff-login-btn { background: rgba(255, 193, 7, 0.1); border: 1px solid rgba(255, 193, 7, 0.3); color: #ffc107 !important; border-radius: 8px; padding: 0.4rem 0.8rem !important; font-size: 0.85rem; }
+        .theme-toggle { width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(255,255,255,0.1); color: white; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
+        .theme-toggle:hover { background: rgba(255,255,255,0.2); }
+        .toast-container { position: fixed; top: 80px; right: 1rem; z-index: 9999; }
+        .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.8); display: none; justify-content: center; align-items: center; z-index: 9999; }
+        [data-bs-theme="dark"] .loading-overlay { background: rgba(0,0,0,0.8); }
+        .loading-overlay.show { display: flex; }
+        .pagination .page-link { border-radius: 8px; margin: 0 2px; border: none; color: #667eea; }
+        .pagination .page-item.active .page-link { background: var(--primary-gradient); }
+        .fade-in { animation: fadeIn 0.5s ease forwards; }
+        @@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="text-center">
+            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;"><span class="visually-hidden">Loading...</span></div>
+            <p class="mt-3 text-muted">Processing...</p>
+        </div>
+    </div>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+            <div class="container">
+                <a class="navbar-brand" href="/"><i class="bi bi-lightning-charge-fill text-warning"></i> AWE Electronics</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house"></i> Home</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-page="/Shop/Index"><i class="bi bi-shop"></i> Shop</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-page="/Shop/Catalog"><i class="bi bi-grid"></i> Products</a></li>
+                    </ul>
+                    
+                    <ul class="navbar-nav align-items-center">
+                        <li class="nav-item me-2">
+                            <button class="theme-toggle" id="themeToggle" title="Toggle Theme"><i class="bi bi-moon-fill" id="themeIcon"></i></button>
+                        </li>
+                        
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Customer"))
+                        {
+                            var customerId = User.FindFirst("CustomerId")?.Value;
+                            int cartCount = 0;
+                            if (!string.IsNullOrEmpty(customerId))
+                            {
+                                var cartBll = new AWE.BLL.CartBLL();
+                                cartCount = cartBll.GetCartItemCount(int.Parse(customerId));
+                            }
+                            <li class="nav-item">
+                                <a class="nav-link position-relative" asp-page="/Shop/Cart">
+                                    <i class="bi bi-cart3 fs-5"></i> Cart
+                                    @if (cartCount > 0)
+                                    {
+                                        <span class="cart-badge">@(cartCount > 99 ? "99+" : cartCount.ToString())</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-person-circle"></i> @User.Identity.Name</a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" asp-page="/Shop/MyOrders"><i class="bi bi-bag me-2"></i>My Orders</a></li>
+                                    <li><a class="dropdown-item" asp-page="/Shop/Profile"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" asp-page="/Shop/Logout"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-page="/Shop/CustomerLogin"><i class="bi bi-box-arrow-in-right"></i> Login</a></li>
+                            <li class="nav-item"><a class="nav-link btn btn-outline-light btn-sm ms-2" asp-page="/Shop/Register"><i class="bi bi-person-plus"></i> Register</a></li>
+                        }
+                        <li class="nav-item ms-3"><a class="nav-link staff-login-btn" asp-page="/Admin/Login"><i class="bi bi-shield-lock-fill me-1"></i> Staff</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="fade-in">@RenderBody()</main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <h5><i class="bi bi-lightning-charge-fill text-warning"></i> AWE Electronics</h5>
+                    <p class="text-muted">Your trusted electronics store.</p>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h5>Categories</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#">Phones</a></li>
+                        <li class="mb-2"><a href="#">Laptops</a></li>
+                        <li class="mb-2"><a href="#">Tablets</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5>Support</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#">Warranty Policy</a></li>
+                        <li class="mb-2"><a href="#">Shopping Guide</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5>Contact</h5>
+                    <ul class="list-unstyled text-muted">
+                        <li class="mb-2"><i class="bi bi-telephone me-2"></i>1900-xxxx</li>
+                        <li class="mb-2"><i class="bi bi-envelope me-2"></i>support@awe.com</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4 bg-secondary">
+            <p class="text-center text-muted mb-0">© @DateTime.Now.Year AWE Electronics. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const html = document.documentElement;
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        html.setAttribute('data-bs-theme', savedTheme);
+        themeIcon.className = savedTheme === 'light' ? 'bi bi-moon-fill' : 'bi bi-sun-fill';
+        
+        themeToggle.addEventListener('click', () => {
+            const newTheme = html.getAttribute('data-bs-theme') === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            themeIcon.className = newTheme === 'light' ? 'bi bi-moon-fill' : 'bi bi-sun-fill';
+        });
+        
+        function showLoading() { document.getElementById('loadingOverlay').classList.add('show'); }
+        function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
+        
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toastId = 'toast-' + Date.now();
+            const iconClass = type === 'success' ? 'bi-check-circle-fill text-success' : type === 'error' ? 'bi-exclamation-triangle-fill text-danger' : 'bi-info-circle-fill text-info';
+            container.insertAdjacentHTML('beforeend', '<div id="'+toastId+'" class="toast show"><div class="toast-header"><i class="bi '+iconClass+' me-2"></i><strong class="me-auto">'+(type === 'success' ? 'Success' : 'Notice')+'</strong><button type="button" class="btn-close" data-bs-dismiss="toast"></button></div><div class="toast-body">'+message+'</div></div>');
+            setTimeout(() => document.getElementById(toastId)?.remove(), 5000);
+        }
+        
+        document.querySelectorAll('form:not([data-no-loading])').forEach(form => form.addEventListener('submit', showLoading));
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

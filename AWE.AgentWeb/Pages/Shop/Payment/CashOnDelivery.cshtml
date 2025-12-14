@@ -1,0 +1,104 @@
+@page
+@model AWE.AgentWeb.Pages.Shop.Payment.CashOnDeliveryModel
+@{
+    ViewData["Title"] = "Cash on Delivery";
+    Layout = "_ShopLayout";
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/Shop">Home</a></li>
+            <li class="breadcrumb-item"><a href="/Shop/Cart">Cart</a></li>
+            <li class="breadcrumb-item"><a href="/Shop/Payment">Payment</a></li>
+            <li class="breadcrumb-item active">COD</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="bi bi-cash-coin me-2"></i>Cash on Delivery (COD)</h4>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.Message))
+                    {
+                        <div class="alert @(Model.IsError ? "alert-danger" : "alert-success")">
+                            @Model.Message
+                        </div>
+                    }
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        You will pay in cash when you receive your order from the delivery person.
+                    </div>
+
+                    <!-- Order Summary -->
+                    <h5 class="mb-3">Order Summary</h5>
+                    
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Product</th>
+                                    <th class="text-center">Quantity</th>
+                                    <th class="text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.CartItems != null)
+                                {
+                                    @foreach (System.Data.DataRow item in Model.CartItems.Rows)
+                                    {
+                                        <tr>
+                                            <td>@item["ProductName"]</td>
+                                            <td class="text-center">@item["Quantity"]</td>
+                                            <td class="text-end">$@string.Format("{0:N2}", item["Subtotal"])</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-warning">
+                                    <td colspan="2" class="text-end"><strong>Total:</strong></td>
+                                    <td class="text-end"><strong class="text-danger fs-5">$@string.Format("{0:N2}", Model.CartTotal)</strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Shipping Address -->
+                    <div class="mb-4 p-3 bg-light rounded">
+                        <h6><i class="bi bi-geo-alt me-2"></i>Shipping Address:</h6>
+                        <p class="mb-0">@Model.ShippingAddress</p>
+                        @if (!string.IsNullOrEmpty(Model.Notes))
+                        {
+                            <hr>
+                            <h6><i class="bi bi-sticky me-2"></i>Notes:</h6>
+                            <p class="mb-0 text-muted">@Model.Notes</p>
+                        }
+                    </div>
+
+                    <!-- Confirmation -->
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Note:</strong> Please prepare <strong>$@string.Format("{0:N2}", Model.CartTotal)</strong> 
+                        in cash when receiving your order. Delivery takes 2-5 business days.
+                    </div>
+
+                    <form method="post" asp-page-handler="Confirm">
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                            <a href="/Shop/Payment" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Back
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle me-1"></i>Confirm Order
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

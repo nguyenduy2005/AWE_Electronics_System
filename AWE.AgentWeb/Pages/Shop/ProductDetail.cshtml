@@ -1,0 +1,231 @@
+@page "{id:int}"
+@model AWE.AgentWeb.Pages.Shop.ProductDetailModel
+@{
+    ViewData["Title"] = Model.Product["Name"].ToString();
+    Layout = "_ShopLayout";
+    int qty = Convert.ToInt32(Model.Product["Quantity"]);
+    string stockClass = qty > 10 ? "stock-in" : (qty > 0 ? "stock-low" : "stock-out");
+    string stockText = qty > 10 ? "In Stock" : (qty > 0 ? $"Only {qty} left" : "Out of Stock");
+    string? imageUrl = Model.Product["ImageUrl"] != DBNull.Value ? Model.Product["ImageUrl"]?.ToString() : null;
+    string? description = Model.Product["Description"] != DBNull.Value ? Model.Product["Description"]?.ToString() : null;
+}
+
+<style>
+    /* Fix number input visibility */
+    #qtyInput {
+        font-size: 1.1rem !important;
+        font-weight: 600 !important;
+        color: #212529 !important;
+        background-color: #fff !important;
+        -moz-appearance: textfield;
+    }
+    #qtyInput::-webkit-outer-spin-button,
+    #qtyInput::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+</style>
+
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-page="/Shop/Index" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a asp-page="/Shop/Catalog" class="text-decoration-none">Products</a></li>
+            <li class="breadcrumb-item active">@Model.Product["Name"]</li>
+        </ol>
+    </nav>
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert @(Model.IsSuccess ? "alert-success" : "alert-danger") alert-dismissible fade show d-flex align-items-center">
+            <i class="bi @(Model.IsSuccess ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill") me-2 fs-5"></i>
+            <div>
+                @Model.Message
+                @if (Model.IsSuccess)
+                {
+                    <a asp-page="/Shop/Cart" class="alert-link ms-2">View Cart <i class="bi bi-arrow-right"></i></a>
+                }
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-5">
+        <!-- Product Image -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
+                @if (!string.IsNullOrEmpty(imageUrl))
+                {
+                    <img src="@imageUrl" alt="@Model.Product["Name"]" class="img-fluid" 
+                         style="width: 100%; height: 400px; object-fit: contain; background: #f8f9fa;" 
+                         id="mainImage" />
+                }
+                else
+                {
+                    <div class="card-body bg-light d-flex align-items-center justify-content-center" style="height: 400px;">
+                        <i class="bi bi-box-seam text-secondary" style="font-size: 8rem; opacity: 0.3;"></i>
+                    </div>
+                }
+            </div>
+            
+            <!-- Zoom hint -->
+            @if (!string.IsNullOrEmpty(imageUrl))
+            {
+                <p class="text-center text-muted small mt-2">
+                    <i class="bi bi-zoom-in me-1"></i>Click image to zoom
+                </p>
+            }
+        </div>
+
+        <!-- Product Information -->
+        <div class="col-lg-7">
+            <div class="mb-3">
+                <span class="badge @stockClass fs-6">@stockText</span>
+            </div>
+            
+            <h1 class="fw-bold mb-3" style="font-size: 1.75rem;">@Model.Product["Name"]</h1>
+            
+            <p class="text-muted mb-4">
+                <i class="bi bi-upc-scan me-1"></i>Product ID: <strong>#@Model.Product["Id"]</strong>
+            </p>
+
+            <div class="mb-4 p-4 rounded-3" style="background: linear-gradient(135deg, #fff5f5 0%, #fff 100%); border: 1px solid #fee2e2;">
+                <span class="text-muted">Price:</span>
+                <h2 class="mb-0 fw-bold" style="color: #dc3545;">
+                    $@string.Format("{0:N2}", Model.Product["Price"])
+                </h2>
+            </div>
+
+            <!-- Product Description -->
+            @if (!string.IsNullOrEmpty(description))
+            {
+                <div class="mb-4">
+                    <h5 class="fw-semibold mb-3"><i class="bi bi-info-circle me-2" style="color: #667eea;"></i>Product Description</h5>
+                    <p class="text-muted" style="line-height: 1.8;">@description</p>
+                </div>
+            }
+
+            <hr class="my-4">
+
+            @if (qty > 0)
+            {
+                <form method="post">
+                    <div class="row align-items-center mb-4">
+                        <div class="col-auto">
+                            <label class="form-label mb-0 fw-medium">Quantity:</label>
+                        </div>
+                        <div class="col-auto">
+                            <div class="input-group" style="width: 160px;">
+                                <button type="button" class="btn btn-outline-secondary px-3" onclick="decrementQty()">
+                                    <i class="bi bi-dash-lg"></i>
+                                </button>
+                                <input asp-for="Quantity" type="text" class="form-control text-center border-secondary" 
+                                       min="1" max="@qty" id="qtyInput" readonly 
+                                       style="min-width: 50px;" />
+                                <button type="button" class="btn btn-outline-secondary px-3" onclick="incrementQty(@qty)">
+                                    <i class="bi bi-plus-lg"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-auto text-muted small">
+                            (Max: @qty items)
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex mb-4">
+                        <button type="submit" class="btn btn-lg flex-grow-1 text-white py-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
+                            <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                        </button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <div class="alert alert-warning d-flex align-items-center">
+                    <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                    <div>This product is currently out of stock. Please check back later or contact our hotline for assistance.</div>
+                </div>
+            }
+
+            <hr class="my-4">
+
+            <!-- Key Features -->
+            <div class="row g-3">
+                <div class="col-md-4 col-6">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3" style="width: 45px; height: 45px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-shield-check text-white"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block">Warranty</small>
+                            <span class="fw-medium">Official</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-6">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3" style="width: 45px; height: 45px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-truck text-white"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block">Shipping</small>
+                            <span class="fw-medium">Free</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-6">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3" style="width: 45px; height: 45px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-arrow-repeat text-white"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block">Returns</small>
+                            <span class="fw-medium">7 Days</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Image Zoom Modal -->
+@if (!string.IsNullOrEmpty(imageUrl))
+{
+    <div class="modal fade" id="imageModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0">
+                <div class="modal-body p-0">
+                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3 bg-white rounded-circle p-2" data-bs-dismiss="modal"></button>
+                    <img src="@imageUrl" alt="@Model.Product["Name"]" class="img-fluid w-100" style="border-radius: 8px;" />
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        function decrementQty() {
+            var input = document.getElementById('qtyInput');
+            var val = parseInt(input.value) || 1;
+            if (val > 1) input.value = val - 1;
+        }
+        function incrementQty(max) {
+            var input = document.getElementById('qtyInput');
+            var val = parseInt(input.value) || 1;
+            if (val < max) input.value = val + 1;
+        }
+        
+        // Image zoom modal
+        var mainImage = document.getElementById('mainImage');
+        if (mainImage) {
+            mainImage.style.cursor = 'zoom-in';
+            mainImage.addEventListener('click', function() {
+                var modal = new bootstrap.Modal(document.getElementById('imageModal'));
+                modal.show();
+            });
+        }
+    </script>
+}

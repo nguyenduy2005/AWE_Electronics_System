@@ -1,0 +1,163 @@
+@page
+@model AWE.AgentWeb.Pages.Admin.SeedImagesModel
+@{
+    ViewData["Title"] = "Manage Product Images";
+}
+
+<div class="card shadow-sm" style="border-radius: 12px;">
+    <div class="card-header text-white py-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px 12px 0 0;">
+        <h4 class="mb-0"><i class="bi bi-images me-2"></i>Manage Product Images</h4>
+    </div>
+    <div class="card-body p-4">
+        
+        <!-- Statistics -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="card border-success bg-success bg-opacity-10">
+                    <div class="card-body text-center py-3">
+                        <i class="bi bi-image-fill text-success" style="font-size: 2rem;"></i>
+                        <h3 class="mb-0 mt-2 text-success">@Model.WithImagesCount</h3>
+                        <small class="text-muted">Products with Images</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-secondary bg-secondary bg-opacity-10">
+                    <div class="card-body text-center py-3">
+                        <i class="bi bi-image text-secondary" style="font-size: 2rem;"></i>
+                        <h3 class="mb-0 mt-2 text-secondary">@Model.NoImagesCount</h3>
+                        <small class="text-muted">No Image</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-info d-flex align-items-start">
+            <i class="bi bi-info-circle-fill me-3 mt-1"></i>
+            <div>
+                <strong>How to add product images:</strong>
+                <ol class="mb-0 mt-2">
+                    <li>Go to <a asp-page="/Admin/Products" class="fw-bold">Products</a></li>
+                    <li>Click <strong>Edit</strong> on the product you want to update</li>
+                    <li>Click <strong>Choose File</strong> to select an image from your computer</li>
+                    <li>Click <strong>Save Product</strong> to upload</li>
+                </ol>
+                <small class="text-muted mt-2 d-block">Supported formats: JPG, PNG, GIF, WebP. Max size: 5MB</small>
+            </div>
+        </div>
+        
+        @if (!string.IsNullOrEmpty(Model.Message))
+        {
+            <div class="alert @(Model.IsSuccess ? "alert-success" : "alert-danger") alert-dismissible fade show">
+                <i class="bi @(Model.IsSuccess ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill") me-2"></i>
+                @Model.Message
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        
+        <div class="row g-3 mb-4">
+            <!-- Add Images Button -->
+            <div class="col-md-6">
+                <div class="card border-primary h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-cloud-upload text-primary" style="font-size: 2.5rem;"></i>
+                        <h6 class="mt-3 fw-bold">Upload Product Images</h6>
+                        <p class="text-muted small">Go to Products page to upload images for each product</p>
+                        <a asp-page="/Admin/Products" class="btn btn-primary">
+                            <i class="bi bi-box-seam me-1"></i>Go to Products
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Clear All (Danger) -->
+            <div class="col-md-6">
+                <div class="card border-danger h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-trash text-danger" style="font-size: 2.5rem;"></i>
+                        <h6 class="mt-3 fw-bold">Clear All Images</h6>
+                        <p class="text-muted small text-danger">Remove all product images from database</p>
+                        <form method="post" asp-page-handler="ClearAll" onsubmit="return confirm('WARNING: This will remove ALL product images. Are you sure?');">
+                            <button type="submit" class="btn btn-outline-danger">
+                                <i class="bi bi-trash me-1"></i>Clear All Images
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <hr class="my-4" />
+        
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-grid me-2"></i>All Products</h5>
+            <a asp-page="/Admin/Products" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-pencil me-1"></i>Edit Products
+            </a>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 60px;">ID</th>
+                        <th style="width: 80px;">Image</th>
+                        <th>Name</th>
+                        <th style="width: 120px;">Status</th>
+                        <th style="width: 100px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.AllProducts != null)
+                    {
+                        foreach (System.Data.DataRow row in Model.AllProducts.Rows)
+                        {
+                            string? imageUrl = row["ImageUrl"] != DBNull.Value ? row["ImageUrl"]?.ToString() : null;
+                            bool hasImage = !string.IsNullOrEmpty(imageUrl);
+                            
+                            <tr>
+                                <td><span class="badge bg-secondary">#@row["Id"]</span></td>
+                                <td>
+                                    @if (hasImage)
+                                    {
+                                        <img src="@imageUrl" alt="@row["Name"]" class="rounded" style="width: 50px; height: 50px; object-fit: cover;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                            <i class="bi bi-image text-muted"></i>
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="fw-medium">@row["Name"]</span>
+                                </td>
+                                <td>
+                                    @if (hasImage)
+                                    {
+                                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Has Image</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-circle me-1"></i>No Image</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-page="/Admin/ProductEdit" asp-route-id="@row["Id"]" class="btn btn-sm btn-outline-primary" title="Edit & Upload Image">
+                                        <i class="bi bi-upload"></i> Upload
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="mt-3">
+            <a asp-page="/Admin/Products" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back to Products
+            </a>
+        </div>
+    </div>
+</div>

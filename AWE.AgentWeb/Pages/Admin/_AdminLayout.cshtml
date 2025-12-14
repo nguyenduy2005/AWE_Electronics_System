@@ -1,0 +1,164 @@
+@* Admin Layout for Staff Portal *@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AWE Admin Portal</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        * { font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: #f4f6f9; font-size: 14px; line-height: 1.6; }
+        
+        .sidebar {
+            position: fixed; top: 0; left: 0; height: 100vh; width: 260px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            z-index: 1000; box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+        }
+        .sidebar-brand {
+            padding: 1.5rem; color: #fff; font-size: 1.3rem; font-weight: 700;
+            border-bottom: 1px solid rgba(255,255,255,0.1); text-decoration: none; display: block;
+        }
+        .sidebar-brand:hover { color: #fff; }
+        .nav-section { padding: 0.5rem 1.5rem; color: rgba(255,255,255,0.5); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.7); padding: 0.8rem 1.5rem; font-weight: 500;
+            border-left: 3px solid transparent; transition: all 0.3s ease; display: flex; align-items: center;
+        }
+        .sidebar .nav-link i { width: 24px; margin-right: 10px; font-size: 1.1rem; }
+        .sidebar .nav-link:hover { color: #fff; background: rgba(255,255,255,0.1); border-left-color: #667eea; }
+        .sidebar .nav-link.active { color: #fff; background: rgba(102, 126, 234, 0.2); border-left-color: #667eea; }
+        
+        .main-content { margin-left: 260px; min-height: 100vh; }
+        .top-navbar { background: #fff; padding: 1rem 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 999; }
+        .page-title { font-size: 1.5rem; font-weight: 600; color: #1a1a2e; margin: 0; }
+        .content-area { padding: 1.5rem; }
+        
+        .card { border: none; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+        .card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.12); }
+        .card-header { background: #fff; border-bottom: 1px solid #eee; font-weight: 600; padding: 1rem 1.25rem; border-radius: 12px 12px 0 0 !important; }
+        
+        .stat-card { border-radius: 12px; padding: 1.5rem; color: #fff; position: relative; overflow: hidden; }
+        .stat-card::before { content: ''; position: absolute; top: -50%; right: -50%; width: 100%; height: 100%; background: rgba(255,255,255,0.1); border-radius: 50%; }
+        .stat-card.bg-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .stat-card.bg-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .stat-card.bg-warning { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .stat-card.bg-info { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .stat-card h3 { font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem; }
+        .stat-card p { margin: 0; opacity: 0.9; font-size: 0.9rem; }
+        .stat-card i { position: absolute; right: 1.5rem; top: 50%; transform: translateY(-50%); font-size: 3rem; opacity: 0.3; }
+        
+        .btn { font-weight: 500; border-radius: 8px; padding: 0.5rem 1.25rem; transition: all 0.3s ease; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; }
+        
+        .table th { font-weight: 600; background-color: #f8f9fa; }
+        .form-control, .form-select { border-radius: 8px; padding: 0.6rem 1rem; border: 1px solid #dee2e6; }
+        .form-control:focus, .form-select:focus { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15); }
+        
+        .user-avatar {
+            width: 36px; height: 36px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; margin-right: 0.75rem;
+        }
+        
+        .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.8); display: none; justify-content: center; align-items: center; z-index: 9999; }
+        .loading-overlay.show { display: flex; }
+        
+        .pagination .page-link { border-radius: 8px; margin: 0 2px; border: none; color: #667eea; }
+        .pagination .page-item.active .page-link { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        
+        .fade-in { animation: fadeIn 0.3s ease forwards; }
+        @@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        @@media (max-width: 991.98px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.show { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="text-center">
+            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;"><span class="visually-hidden">Loading...</span></div>
+            <p class="mt-3 text-muted">Processing...</p>
+        </div>
+    </div>
+
+    <nav class="sidebar">
+        <a class="sidebar-brand" asp-page="/Admin/Dashboard">
+            <i class="bi bi-lightning-charge-fill text-warning"></i> AWE Admin
+        </a>
+        
+        <div class="sidebar-nav">
+            <div class="nav-section">Overview</div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" asp-page="/Admin/Dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+            </ul>
+            
+            <div class="nav-section mt-3">Management</div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" asp-page="/Admin/Products"><i class="bi bi-box-seam"></i> Products</a></li>
+                <li class="nav-item"><a class="nav-link" asp-page="/Admin/Orders"><i class="bi bi-cart-check"></i> Orders</a></li>
+            </ul>
+            
+            <div class="nav-section mt-3">Reports</div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" asp-page="/Admin/Reports"><i class="bi bi-bar-chart-line"></i> Statistics</a></li>
+            </ul>
+            
+            <div class="nav-section mt-3">Tools</div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" asp-page="/Admin/SeedImages"><i class="bi bi-images"></i> Seed Images</a></li>
+            </ul>
+            
+            <div class="nav-section mt-3">System</div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" asp-page="/Shop/Index" target="_blank"><i class="bi bi-shop"></i> View Store</a></li>
+                <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house"></i> Home</a></li>
+                <li class="nav-item"><a class="nav-link text-danger" asp-page="/Admin/Logout"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="top-navbar d-flex justify-content-between align-items-center">
+            <h1 class="page-title">@ViewData["Title"]</h1>
+            <div class="d-flex align-items-center">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="dropdown">
+                        <a class="d-flex align-items-center text-decoration-none dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <div class="user-avatar">@(User.Identity.Name?.Substring(0, 1).ToUpper() ?? "A")</div>
+                            <span class="text-dark fw-medium">@User.Identity.Name</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><span class="dropdown-item-text text-muted small">Administrator</span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" asp-page="/Admin/Logout"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                }
+            </div>
+        </div>
+        
+        <div class="content-area fade-in">
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showLoading() { document.getElementById('loadingOverlay').classList.add('show'); }
+        function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
+        document.querySelectorAll('form:not([data-no-loading])').forEach(f => f.addEventListener('submit', showLoading));
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

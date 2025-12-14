@@ -1,0 +1,143 @@
+@page
+@model AWE.AgentWeb.Pages.IndexModel
+@{
+    ViewData["Title"] = "Home";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AWE Electronics - Trusted Electronics Store</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        * { font-family: 'Be Vietnam Pro', sans-serif; }
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .hero-section { min-height: 100vh; display: flex; align-items: center; padding: 2rem 0; }
+        .hero-card { background: rgba(255, 255, 255, 0.95); border-radius: 24px; box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3); overflow: hidden; }
+        .hero-left { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; padding: 4rem 3rem; display: flex; flex-direction: column; justify-content: center; }
+        .hero-right { padding: 4rem 3rem; display: flex; flex-direction: column; justify-content: center; }
+        .logo { font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem; }
+        .logo i { color: #ffc107; }
+        .hero-title { font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem; }
+        .hero-subtitle { font-size: 1.1rem; opacity: 0.9; margin-bottom: 2rem; }
+        .feature-item { display: flex; align-items: center; margin-bottom: 1.5rem; }
+        .feature-icon { width: 50px; height: 50px; background: rgba(255, 255, 255, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-right: 1rem; font-size: 1.25rem; }
+        .feature-text h6 { margin: 0; font-weight: 600; }
+        .feature-text small { opacity: 0.7; }
+        .btn-main { padding: 1rem 2rem; font-size: 1.1rem; font-weight: 600; border-radius: 12px; transition: all 0.3s ease; }
+        .btn-main:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); }
+        .btn-customer { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; }
+        .btn-customer:hover { color: white; }
+        .btn-register { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); border: none; color: white; }
+        .btn-register:hover { color: white; }
+        .divider { display: flex; align-items: center; margin: 2rem 0; }
+        .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #dee2e6; }
+        .divider span { padding: 0 1rem; color: #6c757d; font-size: 0.9rem; }
+        .staff-login { text-align: center; padding: 1.5rem; background: #f8f9fa; border-radius: 12px; border: 2px dashed #dee2e6; transition: all 0.3s ease; }
+        .staff-login:hover { border-color: #667eea; background: #f0f4ff; }
+        .staff-login i { font-size: 2rem; color: #667eea; margin-bottom: 0.5rem; }
+        .staff-login h6 { margin: 0; color: #495057; font-weight: 600; }
+        .staff-login small { color: #6c757d; }
+        .quick-access { display: flex; gap: 1rem; margin-top: 2rem; }
+        .quick-access a { flex: 1; padding: 1rem; text-align: center; background: rgba(255, 255, 255, 0.1); border-radius: 12px; color: white; text-decoration: none; transition: all 0.3s ease; }
+        .quick-access a:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-2px); }
+        .quick-access i { font-size: 1.5rem; display: block; margin-bottom: 0.5rem; }
+        @@media (max-width: 991.98px) { .hero-left, .hero-right { padding: 2.5rem 2rem; } .hero-title { font-size: 2rem; } }
+    </style>
+</head>
+<body>
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-card">
+                <div class="row g-0">
+                    <div class="col-lg-6 hero-left">
+                        <div>
+                            <div class="logo"><i class="bi bi-lightning-charge-fill"></i> AWE Electronics</div>
+                            <h1 class="hero-title">Leading Trusted Electronics Store</h1>
+                            <p class="hero-subtitle">Discover thousands of genuine technology products at the best prices</p>
+                            
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+                                <div class="feature-text"><h6>Official Warranty</h6><small>100% products are warranted</small></div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="bi bi-truck"></i></div>
+                                <div class="feature-text"><h6>Free Shipping</h6><small>Nationwide in 2-5 days</small></div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="bi bi-arrow-repeat"></i></div>
+                                <div class="feature-text"><h6>Easy Returns</h6><small>Within 7 days</small></div>
+                            </div>
+                            
+                            <div class="quick-access">
+                                <a asp-page="/Shop/Catalog"><i class="bi bi-grid"></i>Browse Products</a>
+                                <a asp-page="/Shop/Index"><i class="bi bi-shop"></i>Visit Store</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-6 hero-right">
+                        <div>
+                            <h2 class="mb-2 fw-bold">Welcome!</h2>
+                            <p class="text-muted mb-4">Choose your login portal</p>
+                            
+                            <!-- Customer Section -->
+                            <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+                                <div class="card-body p-4">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                            <i class="bi bi-person text-white fs-4"></i>
+                                        </div>
+                                        <div class="ms-3">
+                                            <h5 class="mb-0 fw-bold">Customer</h5>
+                                            <small class="text-muted">Shop & track orders</small>
+                                        </div>
+                                    </div>
+                                    <div class="d-grid gap-2">
+                                        <a asp-page="/Shop/CustomerLogin" class="btn btn-main btn-customer">
+                                            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                                        </a>
+                                        <a asp-page="/Shop/Register" class="btn btn-main btn-register">
+                                            <i class="bi bi-person-plus me-2"></i>Register
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="divider"><span>For Staff</span></div>
+                            
+                            <!-- Staff Section -->
+                            <a asp-page="/Admin/Login" class="text-decoration-none">
+                                <div class="staff-login">
+                                    <i class="bi bi-shield-lock-fill"></i>
+                                    <h6>Admin Login</h6>
+                                    <small>For system administrators</small>
+                                </div>
+                            </a>
+                            
+                            <div class="text-center mt-4">
+                                <p class="text-muted small mb-0"><i class="bi bi-lock me-1"></i>Secured with highest standards</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <p class="text-white-50 mb-0">© @DateTime.Now.Year AWE Electronics. All rights reserved.</p>
+            </div>
+        </div>
+    </section>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

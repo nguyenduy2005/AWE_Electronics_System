@@ -1,0 +1,130 @@
+@page
+@model AWE.AgentWeb.Pages.Admin.DashboardModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="mb-4">
+    <p class="text-muted mb-0">Welcome back, <strong>@User.Identity?.Name</strong>!</p>
+</div>
+
+<!-- Quick Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card bg-primary">
+            <h3>@Model.TotalProducts</h3>
+            <p>Products</p>
+            <i class="bi bi-box-seam"></i>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-success">
+            <h3>@Model.TotalOrders</h3>
+            <p>Orders</p>
+            <i class="bi bi-cart-check"></i>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-warning">
+            <h3>@Model.PendingOrders</h3>
+            <p>Pending</p>
+            <i class="bi bi-clock-history"></i>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-info">
+            <h3>@Model.TotalCustomers</h3>
+            <p>Customers</p>
+            <i class="bi bi-people"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Menu -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center py-4">
+                <div class="mb-3" style="width: 70px; height: 70px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                    <i class="bi bi-box-seam text-white fs-3"></i>
+                </div>
+                <h5 class="fw-semibold mb-2">Product Management</h5>
+                <p class="text-muted small mb-3">Add, edit, delete products</p>
+                <a asp-page="/Admin/Products" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-right me-1"></i>Access
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center py-4">
+                <div class="mb-3" style="width: 70px; height: 70px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                    <i class="bi bi-cart-check text-white fs-3"></i>
+                </div>
+                <h5 class="fw-semibold mb-2">Order Management</h5>
+                <p class="text-muted small mb-3">View and process orders</p>
+                <a asp-page="/Admin/Orders" class="btn btn-outline-success">
+                    <i class="bi bi-arrow-right me-1"></i>Access
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center py-4">
+                <div class="mb-3" style="width: 70px; height: 70px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                    <i class="bi bi-bar-chart-line text-white fs-3"></i>
+                </div>
+                <h5 class="fw-semibold mb-2">Reports & Statistics</h5>
+                <p class="text-muted small mb-3">View revenue and inventory reports</p>
+                <a asp-page="/Admin/Reports" class="btn btn-outline-danger">
+                    <i class="bi bi-arrow-right me-1"></i>Access
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Info -->
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-info-circle me-2"></i>System Information
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <td class="text-muted" style="width: 180px;">Version:</td>
+                        <td><strong>AWE Electronics v1.0.0</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Framework:</td>
+                        <td>.NET 10 - Razor Pages</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Database:</td>
+                        <td>SQL Server (LocalDB)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <td class="text-muted" style="width: 180px;">Current Date/Time:</td>
+                        <td><strong>@DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss")</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">User:</td>
+                        <td>@User.Identity?.Name</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Session:</td>
+                        <td><span class="badge bg-success">Active</span></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

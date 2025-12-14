@@ -1,0 +1,127 @@
+@page
+@model AWE.AgentWeb.Pages.Admin.OrdersModel
+@{
+    ViewData["Title"] = "Order Management";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <p class="text-muted mb-0">Total <strong>@Model.TotalItems</strong> orders</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="alert @(Model.IsSuccess ? "alert-success" : "alert-danger") alert-dismissible fade show">
+        <i class="bi @(Model.IsSuccess ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill") me-2"></i>
+        @Model.Message
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card mb-4" style="border-radius: 12px;">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small text-muted">Filter by Status</label>
+                <select asp-for="StatusFilter" class="form-select">
+                    <option value="All">All Statuses</option>
+                    @foreach (var status in Model.ValidStatuses)
+                    {
+                        <option value="@status">@Model.GetStatusText(status)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-outline-primary me-2"><i class="bi bi-funnel me-1"></i>Filter</button>
+                <a asp-page="/Admin/Orders" class="btn btn-outline-secondary"><i class="bi bi-x-lg me-1"></i>Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card" style="border-radius: 12px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead style="background: #f8f9fa;">
+                    <tr>
+                        <th class="ps-4">Order Number</th>
+                        <th>Customer</th>
+                        <th>Order Date</th>
+                        <th class="text-end">Total</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Orders != null && Model.Orders.Rows.Count > 0)
+                    {
+                        foreach (System.Data.DataRow row in Model.Orders.Rows)
+                        {
+                            string status = row["Status"]?.ToString() ?? "Unknown";
+                            <tr>
+                                <td class="ps-4"><span class="fw-medium text-primary">@row["OrderNumber"]</span></td>
+                                <td>
+                                    <div class="fw-medium">@row["CustomerName"]</div>
+                                    @if (row["CustomerPhone"] != DBNull.Value)
+                                    {
+                                        <small class="text-muted">@row["CustomerPhone"]</small>
+                                    }
+                                </td>
+                                <td>
+                                    @if (row["OrderDate"] != DBNull.Value)
+                                    {
+                                        @Convert.ToDateTime(row["OrderDate"]).ToString("dd/MM/yyyy HH:mm")
+                                    }
+                                </td>
+                                <td class="text-end fw-semibold">$@string.Format("{0:N2}", row["TotalAmount"])</td>
+                                <td class="text-center">
+                                    <span class="badge @Model.GetStatusBadgeClass(status) px-3 py-2">@Model.GetStatusText(status)</span>
+                                </td>
+                                <td class="text-center pe-4">
+                                    <a asp-page="/Admin/OrderDetails" asp-route-id="@row["Id"]" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye me-1"></i>Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                                <p class="text-muted mt-2 mb-0">No orders found</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    @if (Model.TotalPages > 1)
+    {
+        <div class="card-footer bg-white">
+            <nav>
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-page="/Admin/Orders" asp-route-CurrentPage="@(Model.CurrentPage - 1)" asp-route-StatusFilter="@Model.StatusFilter">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                            <a class="page-link" asp-page="/Admin/Orders" asp-route-CurrentPage="@i" asp-route-StatusFilter="@Model.StatusFilter">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-page="/Admin/Orders" asp-route-CurrentPage="@(Model.CurrentPage + 1)" asp-route-StatusFilter="@Model.StatusFilter">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

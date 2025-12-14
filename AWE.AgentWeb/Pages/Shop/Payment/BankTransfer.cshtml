@@ -1,0 +1,189 @@
+@page
+@model AWE.AgentWeb.Pages.Shop.Payment.BankTransferModel
+@{
+    ViewData["Title"] = "Bank Transfer";
+    Layout = "_ShopLayout";
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/Shop">Home</a></li>
+            <li class="breadcrumb-item"><a href="/Shop/Cart">Cart</a></li>
+            <li class="breadcrumb-item"><a href="/Shop/Payment">Payment</a></li>
+            <li class="breadcrumb-item active">Bank Transfer</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-bank me-2"></i>Bank Transfer</h4>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.Message))
+                    {
+                        <div class="alert @(Model.IsError ? "alert-danger" : "alert-success")">
+                            @Model.Message
+                        </div>
+                    }
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Please transfer the amount below. Your order will be confirmed after we receive your payment.
+                    </div>
+
+                    <!-- Amount Display -->
+                    <div class="text-center mb-4 p-4 bg-light rounded">
+                        <p class="text-muted mb-1">Amount to Transfer</p>
+                        <h2 class="text-primary mb-0">$@string.Format("{0:N2}", Model.CartTotal)</h2>
+                    </div>
+
+                    <!-- Bank Selection -->
+                    <form method="post" asp-page-handler="Confirm">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Select Bank:</label>
+                            <div class="row g-2">
+                                @foreach (var bank in Model.Banks)
+                                {
+                                    var isSelected = bank.BankCode == Model.SelectedBankCode;
+                                    <div class="col-md-6">
+                                        <div class="form-check bank-option p-3 border rounded @(isSelected ? "border-primary bg-light" : "")"
+                                             onclick="selectBank(this, '@bank.BankCode')">
+                                            <input class="form-check-input" type="radio" name="SelectedBankCode" 
+                                                   id="bank_@bank.BankCode" value="@bank.BankCode" @(isSelected ? "checked" : "")>
+                                            <label class="form-check-label w-100" for="bank_@bank.BankCode">
+                                                <strong>@bank.BankName</strong>
+                                            </label>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Bank Details -->
+                        @foreach (var bank in Model.Banks)
+                        {
+                            var isSelected = bank.BankCode == Model.SelectedBankCode;
+                            <div class="bank-details mb-4 @(isSelected ? "" : "d-none")" id="details_@bank.BankCode">
+                                <div class="card border-primary">
+                                    <div class="card-header bg-primary text-white">
+                                        <strong>@bank.BankName</strong>
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="table table-borderless mb-0">
+                                            <tr>
+                                                <td class="text-muted" style="width: 150px;">Account Number:</td>
+                                                <td>
+                                                    <strong class="text-primary fs-5" id="accNum_@bank.BankCode">@bank.AccountNumber</strong>
+                                                    <button type="button" class="btn btn-sm btn-outline-primary ms-2" 
+                                                            onclick="copyText('@bank.AccountNumber')">
+                                                        <i class="bi bi-clipboard"></i> Copy
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Account Name:</td>
+                                                <td><strong>@bank.AccountName</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Branch:</td>
+                                                <td>@bank.Branch</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Amount:</td>
+                                                <td>
+                                                    <strong class="text-danger fs-5">$@string.Format("{0:N2}", Model.CartTotal)</strong>
+                                                    <button type="button" class="btn btn-sm btn-outline-primary ms-2" 
+                                                            onclick="copyText('@Model.CartTotal.ToString("0.00")')">
+                                                        <i class="bi bi-clipboard"></i> Copy
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr class="table-warning">
+                                                <td class="text-muted">Reference:</td>
+                                                <td>
+                                                    <strong class="text-danger fs-5">@Model.TransferContent</strong>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger ms-2" 
+                                                            onclick="copyText('@Model.TransferContent')">
+                                                        <i class="bi bi-clipboard"></i> Copy
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <!-- QR Code Placeholder -->
+                        <div class="text-center mb-4">
+                            <div class="d-inline-block p-3 bg-white border rounded">
+                                <div class="bg-light d-flex align-items-center justify-content-center" 
+                                     style="width: 200px; height: 200px;">
+                                    <div class="text-center text-muted">
+                                        <i class="bi bi-qr-code" style="font-size: 4rem;"></i>
+                                        <p class="small mb-0 mt-2">Scan QR to pay</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="small text-muted mt-2">
+                                <i class="bi bi-phone me-1"></i>
+                                Open your banking app and scan QR code for quick payment
+                            </p>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <strong><i class="bi bi-exclamation-triangle me-2"></i>Important:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Please enter the <strong>exact reference code</strong> for faster verification</li>
+                                <li>Your order will be processed within 24 hours after payment confirmation</li>
+                                <li>Contact hotline <strong>1900-xxxx</strong> if you need assistance</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                            <a href="/Shop/Payment" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Back
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle me-1"></i>I've Made the Transfer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function selectBank(element, bankCode) {
+            document.querySelectorAll('.bank-option').forEach(el => {
+                el.classList.remove('border-primary', 'bg-light');
+            });
+            element.classList.add('border-primary', 'bg-light');
+            element.querySelector('input[type="radio"]').checked = true;
+
+            document.querySelectorAll('.bank-details').forEach(el => {
+                el.classList.add('d-none');
+            });
+            document.getElementById('details_' + bankCode).classList.remove('d-none');
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied: ' + text);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        }
+    </script>
+}
+
+<style>
+    .bank-option { cursor: pointer; transition: all 0.2s ease; }
+    .bank-option:hover { border-color: #0d6efd !important; background-color: #f8f9fa; }
+</style>

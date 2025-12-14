@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="AWE.AgentWeb/AWE.AgentWeb.csproj" />
+  <Project Path="AWE.BLL/AWE.BLL.csproj" />
+  <Project Path="AWE.DAL/AWE.DAL.csproj" />
+  <Project Path="AWE.StaffDesktop/AWE.StaffDesktop.csproj" Id="a366d698-a306-45ac-9051-7e0ad52ffcac" />
+</Solution>

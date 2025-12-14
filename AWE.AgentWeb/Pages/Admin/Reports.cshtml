@@ -1,0 +1,102 @@
+@page
+@model AWE.AgentWeb.Pages.Admin.ReportsModel
+@{
+    ViewData["Title"] = "Reports & Statistics";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <p class="text-muted mb-0">View revenue and inventory reports</p>
+    <div class="btn-group">
+        <button class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+        <button type="button" class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-download me-1"></i>Export</button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" asp-page="/Admin/Reports" asp-page-handler="ExportProducts"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Product List</a></li>
+            <li><a class="dropdown-item" asp-page="/Admin/Reports" asp-page-handler="ExportOrders"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Order List</a></li>
+            <li><a class="dropdown-item" asp-page="/Admin/Reports" asp-page-handler="ExportLowStock"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Low Stock Products</a></li>
+        </ul>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card bg-primary"><h3>@string.Format("{0:N0}", Model.TotalProducts)</h3><p>Total Products</p><i class="bi bi-box-seam"></i></div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-success"><h3>@string.Format("{0:N0}", Model.TotalOrders)</h3><p>Total Orders</p><i class="bi bi-cart-check"></i></div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-warning"><h3>@string.Format("{0:N0}", Model.TotalRevenue) $</h3><p>Total Revenue</p><i class="bi bi-currency-dollar"></i></div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-info"><h3>@string.Format("{0:N0}", Model.TotalInventory)</h3><p>Total Inventory</p><i class="bi bi-archive"></i></div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3"><div class="card text-center"><div class="card-body"><h4 class="text-warning fw-bold">@Model.PendingOrders</h4><p class="text-muted mb-0 small">Pending Orders</p></div></div></div>
+    <div class="col-md-3"><div class="card text-center"><div class="card-body"><h4 class="text-danger fw-bold">@Model.LowStockCount</h4><p class="text-muted mb-0 small">Low Stock Items</p></div></div></div>
+    <div class="col-md-3"><div class="card text-center"><div class="card-body"><h4 class="text-primary fw-bold">@Model.TotalDeliveries</h4><p class="text-muted mb-0 small">Deliveries</p></div></div></div>
+    <div class="col-md-3"><div class="card text-center"><div class="card-body"><h4 class="text-success fw-bold">@Model.TotalReceipts</h4><p class="text-muted mb-0 small">Receipts</p></div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-trophy text-warning me-2"></i>Top Selling Products</div>
+            <div class="card-body p-0">
+                @if (Model.TopProducts != null && Model.TopProducts.Rows.Count > 0)
+                {
+                    <table class="table table-hover mb-0">
+                        <thead><tr style="background: #f8f9fa;"><th class="ps-4">#</th><th>Product Name</th><th class="text-end pe-4">Sold</th></tr></thead>
+                        <tbody>
+                            @{ int rank = 1; }
+                            @foreach (System.Data.DataRow row in Model.TopProducts.Rows)
+                            {
+                                string rankBadge = rank switch { 1 => "bg-warning text-dark", 2 => "bg-secondary", 3 => "bg-danger", _ => "bg-light text-dark" };
+                                <tr>
+                                    <td class="ps-4"><span class="badge @rankBadge">@rank</span></td>
+                                    <td class="fw-medium">@row["Name"]</td>
+                                    <td class="text-end pe-4 fw-bold" style="color: #667eea;">@string.Format("{0:N0}", row["TotalSold"])</td>
+                                </tr>
+                                rank++;
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="text-center py-5 text-muted"><i class="bi bi-bar-chart fs-1 d-block mb-2"></i>No data available</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-exclamation-triangle text-danger me-2"></i>Low Stock Products (@Model.LowStockCount)</div>
+            <div class="card-body p-0">
+                @if (Model.LowStockProducts != null && Model.LowStockProducts.Rows.Count > 0)
+                {
+                    <table class="table table-hover mb-0">
+                        <thead><tr style="background: #f8f9fa;"><th class="ps-4">ID</th><th>Product Name</th><th class="text-center pe-4">Stock</th></tr></thead>
+                        <tbody>
+                            @foreach (System.Data.DataRow row in Model.LowStockProducts.Rows)
+                            {
+                                int qty = Convert.ToInt32(row["Quantity"]);
+                                <tr>
+                                    <td class="ps-4"><span class="badge bg-light text-dark">#@row["Id"]</span></td>
+                                    <td class="fw-medium">@row["Name"]</td>
+                                    <td class="text-center pe-4"><span class="badge @(qty == 0 ? "bg-danger" : "bg-warning text-dark") px-3 py-2">@(qty == 0 ? "Out of Stock" : $"{qty} left")</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="text-center py-5 text-muted"><i class="bi bi-check-circle text-success fs-1 d-block mb-2"></i>All products in stock</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,121 @@
+@page
+@model AWE.AgentWeb.Pages.Shop.OrderSuccessModel
+@{
+    ViewData["Title"] = "Order Placed Successfully";
+    Layout = "_ShopLayout";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-body py-5 text-center">
+                    @if (Model.PaymentMethod == "bank")
+                    {
+                        <!-- Bank Transfer - Pending -->
+                        <div class="text-warning mb-4">
+                            <i class="bi bi-hourglass-split" style="font-size: 5rem;"></i>
+                        </div>
+                        <h2 class="text-warning mb-3">Order Pending Payment</h2>
+                        <p class="lead">Order Number: <strong class="text-primary">#@Model.OrderId</strong></p>
+                    }
+                    else
+                    {
+                        <!-- Success -->
+                        <div class="text-success mb-4">
+                            <i class="bi bi-check-circle-fill" style="font-size: 5rem;"></i>
+                        </div>
+                        <h2 class="text-success mb-3">Order Placed Successfully!</h2>
+                        <p class="lead">Order Number: <strong class="text-primary">#@Model.OrderId</strong></p>
+                    }
+
+                    <p class="text-muted">@Model.Message</p>
+
+                    <!-- Payment Method Info -->
+                    @if (!string.IsNullOrEmpty(Model.TransactionId))
+                    {
+                        <div class="alert alert-success mt-4">
+                            <i class="bi bi-shield-check me-2"></i>
+                            <strong>Transaction ID:</strong> @Model.TransactionId
+                        </div>
+                    }
+
+                    @if (Model.PaymentMethod == "bank" && Model.SelectedBank != null)
+                    {
+                        <hr class="my-4">
+                        <div class="text-start">
+                            <h5><i class="bi bi-bank me-2"></i>Bank Transfer Details:</h5>
+                            <div class="card border-warning mt-3">
+                                <div class="card-body">
+                                    <table class="table table-borderless mb-0">
+                                        <tr>
+                                            <td class="text-muted" style="width: 150px;">Bank:</td>
+                                            <td><strong>@Model.SelectedBank.BankName</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted">Account Number:</td>
+                                            <td><strong class="text-primary">@Model.SelectedBank.AccountNumber</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted">Account Name:</td>
+                                            <td><strong>@Model.SelectedBank.AccountName</strong></td>
+                                        </tr>
+                                        <tr class="table-warning">
+                                            <td class="text-muted">Reference:</td>
+                                            <td><strong class="text-danger">@Model.TransferContent</strong></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="alert alert-warning mt-3">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                Please use the <strong>exact reference code</strong> for quick order confirmation.
+                            </div>
+                        </div>
+                    }
+
+                    @if (Model.PaymentMethod == "cod")
+                    {
+                        <div class="alert alert-info mt-4">
+                            <i class="bi bi-truck me-2"></i>
+                            Your order will be delivered in <strong>2-5 business days</strong>. 
+                            Please prepare cash when receiving.
+                        </div>
+                    }
+
+                    @if (Model.PaymentMethod == "momo")
+                    {
+                        <div class="d-flex justify-content-center align-items-center mt-3">
+                            <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" 
+                                 alt="Momo" height="40" class="me-2">
+                            <span class="text-muted">Paid via Momo Wallet</span>
+                        </div>
+                    }
+
+                    @if (Model.PaymentMethod == "paypal")
+                    {
+                        <div class="d-flex justify-content-center align-items-center mt-3">
+                            <img src="https://www.paypalobjects.com/webstatic/mktg/logo/pp_cc_mark_74x46.jpg" 
+                                 alt="PayPal" height="40" class="me-2">
+                            <span class="text-muted">Paid via PayPal</span>
+                        </div>
+                    }
+
+                    <hr class="my-4">
+                    <p class="text-muted">
+                        We will contact you shortly to confirm your order.
+                        <br>You can track your order in <strong>"My Orders"</strong>.
+                    </p>
+                    <div class="d-grid gap-2 d-md-flex justify-content-center mt-4">
+                        <a asp-page="/Shop/MyOrders" class="btn btn-primary btn-lg">
+                            <i class="bi bi-bag me-1"></i> View Orders
+                        </a>
+                        <a asp-page="/Shop/Catalog" class="btn btn-outline-primary btn-lg">
+                            <i class="bi bi-cart-plus me-1"></i> Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
